@@ -1,0 +1,69 @@
+[package]
+name = "flick-x402-client"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.78"
+description = "Autonomous per-request HTTP 402 payment client for the Flick security agent. Implements the x402 protocol over EIP-3009 TransferWithAuthorization on Ethereum Layer 2."
+license = "MIT"
+repository = "https://github.com/flickonbase/flick-x402-client"
+homepage = "https://flickonbase.com"
+documentation = "https://docs.flickonbase.com"
+readme = "README.md"
+keywords = ["x402", "ethereum", "payments", "http", "agent"]
+categories = ["network-programming", "cryptography::cryptocurrencies", "web-programming::http-client"]
+
+[lib]
+name = "flick_x402_client"
+path = "src/lib.rs"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.41", features = ["macros", "rt-multi-thread", "sync", "time"] }
+
+# HTTP
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "gzip"] }
+http = "1.1"
+url = "2.5"
+
+# Ethereum primitives + EIP-712 signing
+alloy = { version = "0.8", default-features = false, features = [
+    "std",
+    "signers",
+    "signer-local",
+    "sol-types",
+    "rpc-types-eth",
+] }
+
+# Serde
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_with = "3.11"
+
+# Encoding
+base64 = "0.22"
+hex = "0.4"
+bytes = "1.7"
+
+# Errors / logging
+thiserror = "2.0"
+tracing = "0.1"
+
+# Misc
+rand = "0.8"
+parking_lot = "0.12"
+
+[dev-dependencies]
+tokio = { version = "1.41", features = ["full", "test-util"] }
+wiremock = "0.6"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1.0"
+
+[[example]]
+name = "pay_once"
+path = "examples/pay_once.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+strip = "symbols"
